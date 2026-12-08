@@ -90,6 +90,22 @@ Check `http://localhost:8000/health` for readiness. Configure the Node server's
 same network, use the ML service's network name (for example,
 `http://ml-service:8000`), not `localhost`.
 
+## Render native deployment
+
+Set the Render service's **Root Directory** to `ml-service`. The included
+`.python-version` pins native builds to Python 3.12.10, which has compatible
+wheels for the dependencies in `requirements.txt`; Python 3.14 may try to
+build these packages from source.
+
+Use these Render commands:
+
+- Build: `pip install -r requirements.txt`
+- Start: `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Health check path: `/health`
+
+If Render still selects another Python version, set the service environment
+variable `PYTHON_VERSION` to `3.12.10`.
+
 ## Tests
 
 ```powershell
