@@ -29,6 +29,27 @@ export function ThreatAnalysisPage() {
   const [urlInput, setUrlInput] = useState('https://sparsh-defence-update-portal.xyz/login');
   const [urlResult, setUrlResult] = useState(null);
   const [isUrlScanning, setIsUrlScanning] = useState(false);
+  const urlResultLabel = urlResult?.prediction?.label;
+  const urlResultTone = urlResultLabel === 'MALICIOUS_URL'
+    ? {
+      card: 'border-red-500/40',
+      badge: 'bg-red-950 text-red-400 border border-red-500/40 text-glow-red',
+      indicator: 'text-red-400 border-red-500/30',
+      confidence: 'text-red-400',
+    }
+    : urlResultLabel === 'UNKNOWN'
+      ? {
+        card: 'border-amber-500/40',
+        badge: 'bg-amber-950 text-amber-300 border border-amber-500/40',
+        indicator: 'text-amber-300 border-amber-500/30',
+        confidence: 'text-amber-300',
+      }
+      : {
+        card: 'border-emerald-500/40',
+        badge: 'bg-emerald-950 text-emerald-300 border border-emerald-500/40',
+        indicator: 'text-emerald-300 border-emerald-500/30',
+        confidence: 'text-emerald-300',
+      };
 
   // Email Scanner State (SRD §14)
   const [emailForm, setEmailForm] = useState({
@@ -217,20 +238,21 @@ export function ThreatAnalysisPage() {
           </form>
 
           {urlResult && (
-            <div className="p-6 rounded-3xl bg-slate-950/90 border border-red-500/40 space-y-4 animate-fadeIn">
+            <div className={`p-6 rounded-3xl bg-slate-950/90 border ${urlResultTone.card} space-y-4 animate-fadeIn`}>
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
                 <div className="flex items-center gap-3">
-                  <span className={`px-3 py-1 rounded-full text-xs font-mono font-bold ${
-                    urlResult.prediction.riskScore >= 80 ? 'bg-red-950 text-red-400 border border-red-500/40 text-glow-red' : 'bg-red-950 text-red-400 border border-red-500/40'
-                  }`}>
+                  <span className={`px-3 py-1 rounded-full text-xs font-mono font-bold ${urlResultTone.badge}`}>
                     {urlResult.prediction.label}
                   </span>
                   <span className="text-xs font-mono text-slate-300">
-                    Risk Score: <strong className="text-white font-bold">{urlResult.prediction.riskScore}/100</strong>
+                    Risk Score:{' '}
+                    <strong className="text-white font-bold">
+                      {urlResult.prediction.riskScore == null ? 'Inconclusive' : `${urlResult.prediction.riskScore}/100`}
+                    </strong>
                   </span>
                 </div>
-                <span className="text-xs font-mono text-red-400">
-                  Confidence: {(urlResult.prediction.confidence * 100).toFixed(1)}%
+                <span className={`text-xs font-mono ${urlResultTone.confidence}`}>
+                  Model confidence: {(urlResult.prediction.confidence * 100).toFixed(1)}%
                 </span>
               </div>
 
@@ -241,11 +263,19 @@ export function ThreatAnalysisPage() {
                 <div className="space-y-1.5 pt-1">
                   <span className="text-slate-400 font-mono text-[11px] uppercase tracking-wider">ML Indicators & Anomalies:</span>
                   <div className="flex flex-wrap gap-2">
-                    {urlResult.indicators.map((ind, i) => (
-                      <span key={i} className="px-3 py-1 rounded-full bg-slate-900 text-xs font-mono text-red-400 border border-red-500/30">
-                        • {ind}
-                      </span>
-                    ))}
+                    {urlResult.indicators.length > 0
+                      ? urlResult.indicators.map((ind, i) => (
+                        <span key={i} className={`px-3 py-1 rounded-full bg-slate-900 text-xs font-mono border ${urlResultTone.indicator}`}>
+                          • {ind}
+                        </span>
+                      ))
+                      : (
+                        <span className="text-slate-400">
+                          {urlResultLabel === 'UNKNOWN'
+                            ? 'No strong URL indicators corroborate a classification.'
+                            : 'No URL indicators detected.'}
+                        </span>
+                      )}
                   </div>
                 </div>
               </div>

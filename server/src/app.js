@@ -13,12 +13,15 @@ const xss = require('xss-clean');
 const config = require('./config');
 const authRoutes = require('./routes/authRoutes');
 const incidentRoutes = require('./routes/incidentRoutes');
+const threatAnalysisRoutes = require('./routes/threatAnalysisRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const AppError = require('./utils/AppError');
 const { sendSuccess } = require('./utils/response');
 const logger = require('./utils/logger');
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', config.isProduction ? 1 : false);
 
 // ── Security Middlewares ──────────────────────────────────
 
@@ -30,12 +33,14 @@ app.use(
 );
 
 // CORS configuration
-const allowedOrigins = [
-  config.clientUrl,
-  'http://localhost:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:5173',
-];
+const allowedOrigins = config.isProduction
+  ? [config.clientUrl]
+  : [
+      config.clientUrl,
+      'http://localhost:5173',
+      'http://localhost:3000',
+      'http://127.0.0.1:5173',
+    ];
 
 app.use(
   cors({
@@ -95,6 +100,7 @@ app.get('/api/v1/health', healthResponse);
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/incidents', incidentRoutes);
+app.use('/api/v1/threat-analysis', threatAnalysisRoutes);
 
 // ── 404 Handler ───────────────────────────────────────────
 

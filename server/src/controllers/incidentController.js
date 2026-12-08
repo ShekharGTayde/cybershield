@@ -172,7 +172,7 @@ async function createIncident(req, res, next) {
     // Notify user
     await createNotification({
       userId: req.user._id.toString(),
-      type: 'STATUS_CHANGE',
+      type: 'CASE_STATUS_CHANGE',
       title: 'Incident Submitted',
       message: `Your incident report ${incident.complaintId} has been successfully recorded.`,
       incidentId: incident._id.toString(),
@@ -374,7 +374,7 @@ async function updateIncident(req, res, next) {
       emitCaseStatusChange(null, incident, req.user._id.toString());
       await createNotification({
         userId: incident.userId.toString(),
-        type: 'STATUS_CHANGE',
+        type: 'CASE_STATUS_CHANGE',
         title: 'Case Status Updated',
         message: `Your incident ${incident.complaintId} status changed to ${incident.status}.`,
         incidentId: incident._id.toString(),
@@ -498,7 +498,7 @@ async function submitIncident(req, res, next) {
 
     await createNotification({
       userId: incident.userId.toString(),
-      type: 'STATUS_CHANGE',
+      type: 'CASE_STATUS_CHANGE',
       title: 'Incident Submitted',
       message: `Your draft ${incident.complaintId} has been successfully submitted for review.`,
       incidentId: incident._id.toString(),

@@ -9,7 +9,9 @@ let threatIntel = [...MOCK_THREAT_INTELLIGENCE];
 let auditLogs = [...MOCK_AUDIT_LOGS];
 
 // Axios client configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? 'http://localhost:5000/api/v1' : '/api/v1');
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -347,7 +349,8 @@ export const api = {
   // Threat Detection Tools
   threatDetection: {
     analyzeUrl: async (url) => {
-      return analyzeThreat({ url, text: url, inputType: 'URL' });
+      const response = await apiClient.post('/threat-analysis/url', { url });
+      return response.data.data;
     },
     analyzeEmail: async ({ senderEmail, subject, body, headers }) => {
       return analyzeThreat({

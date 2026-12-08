@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!requirements.txt
+!app/
+!app/**
+!models/
+!models/incident_classifier.joblib
+!models/url_classifier.joblib

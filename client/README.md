@@ -51,6 +51,11 @@ npm run dev
 npm run build
 ```
 
+For deployment, set `VITE_API_BASE_URL` and `VITE_SOCKET_URL` to the HTTPS
+backend URL before running `npm run build`. The generated `dist/` directory
+can be served by a static host or web server. Configure the host to fall back
+to `index.html` for client-side routes.
+
 ---
 
 ## 🛡️ Quick Testing & Demo Profiles

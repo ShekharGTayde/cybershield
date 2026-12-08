@@ -5,11 +5,26 @@
 
 require('dotenv').config();
 
+const isProduction = process.env.NODE_ENV === 'production';
+const requiredProductionEnv = [
+  'MONGO_URI',
+  'JWT_SECRET',
+  'JWT_REFRESH_SECRET',
+  'CLIENT_URL',
+];
+
+if (isProduction) {
+  const missing = requiredProductionEnv.filter((name) => !process.env[name]);
+  if (missing.length > 0) {
+    throw new Error(`Missing required production environment variables: ${missing.join(', ')}`);
+  }
+}
+
 const config = {
   // Server
   port: parseInt(process.env.PORT, 10) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
-  isProduction: process.env.NODE_ENV === 'production',
+  isProduction,
 
   // MongoDB
   mongoUri: process.env.MONGO_URI || 'mongodb://localhost:27017/cybershield',

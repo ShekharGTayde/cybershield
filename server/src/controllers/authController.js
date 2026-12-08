@@ -24,7 +24,7 @@ async function register(req, res, next) {
   try {
     const {
       fullName, serviceId, email, phone, userType, organization,
-      rank, password, securityQuestion, securityAnswer, role
+      rank, password, securityQuestion, securityAnswer
     } = req.body;
 
     // Check for existing serviceId or email
@@ -49,7 +49,7 @@ async function register(req, res, next) {
       userType,
       organization: organization || 'Indian Armed Forces',
       rank: rank || '',
-      role: role,
+      role: 'USER',
       isVerified: true, // Auto-verified for now; can add email verification later
       isActive: true,
       securityQuestion: securityQuestion || null,

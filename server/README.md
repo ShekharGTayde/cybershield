@@ -50,6 +50,23 @@ Production-grade RESTful API and WebSocket backend for the **Cyber Fraud Reporti
    npm run dev
    ```
 
+### Production deployment
+
+Set `NODE_ENV=production` and provide `MONGO_URI`, `JWT_SECRET`,
+`JWT_REFRESH_SECRET`, and `CLIENT_URL` through the hosting provider's secret
+configuration. Do not copy development fallback values into production.
+
+```bash
+npm ci
+npm test
+npm start
+```
+
+The service exposes `GET /health` for deployment health checks. Put the API
+behind HTTPS and configure `UPLOAD_DIR` as persistent storage if evidence files
+must survive application restarts. The frontend should be built separately
+with `VITE_API_BASE_URL` and `VITE_SOCKET_URL` set to the deployed API origin.
+
 ---
 
 ## API Endpoints (Steps 1–10)
